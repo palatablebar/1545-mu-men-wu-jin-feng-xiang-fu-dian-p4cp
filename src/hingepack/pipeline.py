@@ -10,6 +10,7 @@ from .kit_evaluation import service as calibration_service
 from .retail_mix import service as monitor_service
 from .bench_recount import service as dispatch_service
 from .seal_certificate import service as audit_service
+from .shift_replay import service as replay_service
 from .scan_cutoffs import contracts as window_contract
 
 PRESET = Path(__file__).resolve().parents[2] / 'sample_data' / 'packing_plans_sample.json'
@@ -105,6 +106,7 @@ def execute(documents, capacity=12, mode='balanced', *, as_of=96):
     coverage = monitor_service.coverage_by_group(features.calibration, features.live)
     allocation = dispatch_service.plan_jobs(checked_live, drift.domain, capacity, mode)
     closed = audit_service.close_batch(documents, intake, windows, allocation, state.fingerprint, kernel.name, mode)
+    replay = replay_service.export_rows(replay_service.replay_shifts(documents, capacity, mode))
     states = dict(closed.totals.states)
     overview = [
         {'label': '当班门套箱', 'value': len(allocation.jobs)},
@@ -157,7 +159,8 @@ def execute(documents, capacity=12, mode='balanced', *, as_of=96):
  'mass_g': ('箱内五金重量', 'g'),
  'variant': ('非标配件类型', '类'),
  'partial': ('补领单数', '单'),
- 'scan_repeat': ('重复扫描', '次')}, 'metrics': overview, 'performance': replay_metrics(performance), 'rows': row_list, 'series': points}
+ 'scan_repeat': ('重复扫描', '次')}, 'metrics': overview, 'performance': replay_metrics(performance), 'rows': row_list, 'series': points,
+              'replay': replay}
     return overview_report
 
 

@@ -16,6 +16,7 @@ AI/ML · 传统ML · 中型
 | M6 | 货型差异 | 差异定位和外推审查 | `src/hingepack/retail_mix/service.py` | `tests/test_retail_mix.py` |
 | M7 | 封箱复点 | 硬规则与额度分配 | `src/hingepack/bench_recount/service.py` | `tests/test_bench_recount.py` |
 | M8 | 封签记录 | 单据及额度证据 | `src/hingepack/seal_certificate/service.py` | `tests/test_seal_certificate.py` |
+| M9 | 回放逐班 | 开班派单复现与对账 | `src/hingepack/shift_replay/service.py` | `tests/test_shift_replay.py` |
 
 ## 深度登记
 
@@ -30,3 +31,8 @@ AI/ML · 传统ML · 中型
 | TRAP-44 | 校准样本不足 | 分派前转人工判读并保留原因 | `src/hingepack/kit_evaluation/service.py` | `tests/test_kit_evaluation.py::test_empty_calibration_requires_review` |
 | TRAP-53 | 单条推断与混批 | 复用冻结参数，各条估计完全一致 | `src/hingepack/hardware_medoids/service.py` | `tests/test_hardware_medoids.py::test_input_batch_invariance` |
 | TRAP-54 | 特征版本与模型不配对 | 拒绝继续推断并要求重拟合 | `src/hingepack/hardware_medoids/service.py` | `tests/test_hardware_medoids.py::test_mismatched_model_input_version_fails` |
+| TRAP-61 | 回放按开班时点复现 | 只用开班前已到站的单据与实绩，未来结果不参与本班拟合 | `src/hingepack/shift_replay/service.py` | `tests/test_shift_replay.py::test_each_shift_only_sees_history_on_file_at_open` |
+| TRAP-62 | 校准缺正常或异常实绩 | 暂停规则照常，其余转人工并保留原因 | `src/hingepack/shift_replay/service.py` | `tests/test_shift_replay.py::test_pause_rule_survives_missing_calibration_but_rest_go_manual` |
+| TRAP-63 | 补录晚到实绩后重跑 | 派单与工位占用逐班不变，只有对账更新 | `src/hingepack/shift_replay/service.py` | `tests/test_shift_replay.py::test_late_backfill_is_reconciled_without_moving_the_dispatch` |
+| TRAP-64 | 待核箱与结转占用 | 待核箱照计工位与额度，占用加总守恒 | `src/hingepack/shift_replay/service.py` | `tests/test_shift_replay.py::test_pending_boxes_still_hold_bench_capacity` |
+| TRAP-65 | 补录落在更高版次 | 只有对上派单版次的实绩才计入 | `src/hingepack/shift_replay/service.py` | `tests/test_shift_replay.py::test_backfill_into_a_newer_revision_is_not_counted` |

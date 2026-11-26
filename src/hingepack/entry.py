@@ -2,7 +2,7 @@ from argparse import ArgumentParser
 from functools import lru_cache
 import json
 from pathlib import Path
-from flask import Blueprint, Flask, current_app, request, render_template
+from flask import Blueprint, Flask, current_app, request, render_template, Response as response_class
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge, UnsupportedMediaType
 
 from .pipeline import DISPLAY, MODULES, execute, open_fixture, preview
@@ -73,6 +73,33 @@ def phase(stage):
     except ValueError as invalid:
         return failure(str(invalid))
     return dict(result['sections'][known[stage]],run_id=result['run_id'])
+
+
+@routes.route('/api/hingepack/replay')
+def replay():
+    try:
+        number=request.args.get('capacity','12')
+        if not number.isascii() or not number.isdecimal() or len(number)>2:
+            raise ValueError('复核额度写法不正确')
+        result=CACHE(*seating(int(number),request.args.get('strategy','balanced')))
+    except ValueError as invalid:
+        return failure(str(invalid))
+    return dict(result['replay'],run_id=result['run_id'])
+
+
+@routes.route('/api/hingepack/replay/export')
+def replay_export():
+    try:
+        number=request.args.get('capacity','12')
+        if not number.isascii() or not number.isdecimal() or len(number)>2:
+            raise ValueError('复核额度写法不正确')
+        result=CACHE(*seating(int(number),request.args.get('strategy','balanced')))
+    except ValueError as invalid:
+        return failure(str(invalid))
+    return response_class(json.dumps(result['replay'],ensure_ascii=False,allow_nan=False,indent=2)+'\n',
+                          mimetype='application/json',
+                          headers={'Content-Disposition':
+                                   f'attachment; filename=hingepack-replay-{result["run_id"]}.json'})
 
 
 def make_app():
